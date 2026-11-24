@@ -6,8 +6,10 @@ import '../api/graph_client.dart';
 /// Everything the Tasks module needs from IT_Tasks.
 abstract interface class TaskDirectory {
   /// One page. Filters use the indexed Status and AssignedEmployeeID columns.
+  /// [statuses] are alternatives: a task matches when its status is any of
+  /// them. Empty means all statuses.
   Future<TaskPage> listPage({
-    String? status,
+    List<String> statuses = const [],
     String? assignedEmployeeId,
     String? nextLink,
   });
@@ -38,9 +40,28 @@ class TaskRepository implements TaskDirectory {
   String get _itemsPath =>
       '/sites/${_config.siteId}/lists/${_config.tasksListId}/items';
 
+  /// The `$filter` text, or null when there is no filter. Several statuses
+  /// become `(Status eq 'A' or Status eq 'B')`. Both columns are indexed.
+  static String? buildFilter({
+    List<String> statuses = const [],
+    String? assignedEmployeeId,
+  }) {
+    String statusIs(String s) =>
+        "fields/${SpFields.status} eq '${_quote(s)}'";
+    final parts = <String>[
+      if (statuses.length == 1)
+        statusIs(statuses.single)
+      else if (statuses.length > 1)
+        '(${statuses.map(statusIs).join(' or ')})',
+      if (assignedEmployeeId != null)
+        "fields/${SpFields.assignedEmployeeId} eq '${_quote(assignedEmployeeId)}'",
+    ];
+    return parts.isEmpty ? null : parts.join(' and ');
+  }
+
   @override
   Future<TaskPage> listPage({
-    String? status,
+    List<String> statuses = const [],
     String? assignedEmployeeId,
     String? nextLink,
   }) async {
@@ -48,18 +69,16 @@ class TaskRepository implements TaskDirectory {
     if (nextLink != null) {
       json = await _graph.getUrl(nextLink);
     } else {
-      final filters = <String>[
-        if (status != null)
-          "fields/${SpFields.status} eq '${_quote(status)}'",
-        if (assignedEmployeeId != null)
-          "fields/${SpFields.assignedEmployeeId} eq '${_quote(assignedEmployeeId)}'",
-      ];
+      final filter = buildFilter(
+        statuses: statuses,
+        assignedEmployeeId: assignedEmployeeId,
+      );
       json = await _graph.get(
         _itemsPath,
         query: {
           r'$expand': 'fields',
           r'$top': '$pageSize',
-          if (filters.isNotEmpty) r'$filter': filters.join(' and '),
+          if (filter != null) r'$filter': filter,
         },
       );
     }
@@ -108,7 +127,7 @@ class TaskRepository implements TaskDirectory {
     return TaskItem.fromGraphItem(json);
   }
 
-  String _quote(String value) => value.replaceAll("'", "''");
+  static String _quote(String value) => value.replaceAll("'", "''");
 
   List<Map<String, dynamic>> _items(Map<String, dynamic> json) =>
       (json['value'] as List).cast<Map<String, dynamic>>();

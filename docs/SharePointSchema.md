@@ -152,11 +152,11 @@ Rules:
 | ReportCode | Single line text | Yes | Unique |
 | EmployeeID | Single line text | Yes | |
 | ReportDate | Date only | Yes | |
-| PlannedActivities | Multiple lines | No | |
+| PlannedActivities | Multiple lines | No | Not used by the app since 2026-11-24. Kept so old text is not lost. Do not delete without management approval. |
 | CompletedActivities | Multiple lines | Yes | |
-| PendingActivities | Multiple lines | No | |
-| ProblemsEncountered | Multiple lines | No | |
-| TomorrowPlan | Multiple lines | No | |
+| PendingActivities | Multiple lines | No | Not used by the app since 2026-11-24. Kept so old text is not lost. Do not delete without management approval. |
+| ProblemsEncountered | Multiple lines | No | Not used by the app since 2026-11-24. Kept so old text is not lost. Do not delete without management approval. |
+| TomorrowPlan | Multiple lines | No | Not used by the app since 2026-11-24. Kept so old text is not lost. Do not delete without management approval. |
 | TotalHours | Number | Yes | Calculated from time logs |
 | SubmissionStatus | Choice | Yes | Draft / Submitted / Reviewed / Returned |
 | ReviewedByEmployeeID | Single line text | No | |

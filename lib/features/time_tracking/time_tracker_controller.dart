@@ -32,7 +32,7 @@ class TimeTrackerController extends Notifier<TimeTrackerState> {
       final active = await time.activeTimer(user);
       final day = await time.today(user);
       final tasks = await ref.read(taskServiceProvider).listPage(
-            status: 'In Progress',
+            statuses: const ['In Progress'],
             assignedEmployeeId: user.employee.employeeId,
           );
       if (generation != _generation) return;

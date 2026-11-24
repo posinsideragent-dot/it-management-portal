@@ -115,7 +115,7 @@ class FakeTasks implements TaskDirectory {
 
   @override
   Future<TaskPage> listPage({
-    String? status,
+    List<String> statuses = const [],
     String? assignedEmployeeId,
     String? nextLink,
   }) async =>

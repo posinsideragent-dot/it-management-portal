@@ -40,10 +40,6 @@ class DailyReportDetailDialog extends ConsumerWidget {
               _row('Submitted', formatMalaysiaTime(report.submittedAtUtc!)),
             const SizedBox(height: 8),
             _block(theme, 'Completed activities', report.completedActivities),
-            _block(theme, 'Planned activities', report.plannedActivities),
-            _block(theme, 'Pending activities', report.pendingActivities),
-            _block(theme, 'Problems encountered', report.problemsEncountered),
-            _block(theme, "Tomorrow's plan", report.tomorrowPlan),
             if (report.reviewedByEmployeeId.isNotEmpty ||
                 report.reviewRemarks.isNotEmpty) ...[
               const Divider(),

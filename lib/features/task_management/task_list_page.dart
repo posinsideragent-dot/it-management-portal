@@ -55,7 +55,26 @@ class _Toolbar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(taskListControllerProvider.notifier);
-    return Wrap(
+    final filters = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        const Text('Status:'),
+        for (final s in TaskStatus.values)
+          ToggleButton(
+            checked: state.statusFilter.contains(s),
+            onChanged: (_) => controller.toggleStatus(s),
+            child: Text(s.label),
+          ),
+        Button(
+          onPressed:
+              state.statusFilter.isEmpty ? null : controller.clearStatusFilter,
+          child: const Text('All statuses'),
+        ),
+      ],
+    );
+    final actions = Wrap(
       spacing: 12,
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -65,20 +84,6 @@ class _Toolbar extends ConsumerWidget {
           child: TextBox(
             placeholder: 'Search loaded rows',
             onChanged: controller.setSearch,
-          ),
-        ),
-        ComboBox<String>(
-          value: state.statusFilter?.label ?? _allStatuses,
-          items: [
-            const ComboBoxItem<String>(
-              value: _allStatuses,
-              child: Text('All statuses'),
-            ),
-            for (final s in TaskStatus.values)
-              ComboBoxItem<String>(value: s.label, child: Text(s.label)),
-          ],
-          onChanged: (v) => controller.setStatusFilter(
-            v == null || v == _allStatuses ? null : TaskStatus.tryParse(v),
           ),
         ),
         ToggleSwitch(
@@ -97,9 +102,11 @@ class _Toolbar extends ConsumerWidget {
           ),
       ],
     );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [actions, const SizedBox(height: 8), filters],
+    );
   }
-
-  static const _allStatuses = '__all__';
 }
 
 class _Body extends ConsumerWidget {

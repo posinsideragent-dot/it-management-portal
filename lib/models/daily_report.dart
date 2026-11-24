@@ -33,10 +33,6 @@ class DailyReport {
     required this.completedActivities,
     required this.totalHours,
     required this.status,
-    this.plannedActivities = '',
-    this.pendingActivities = '',
-    this.problemsEncountered = '',
-    this.tomorrowPlan = '',
     this.reviewedByEmployeeId = '',
     this.reviewRemarks = '',
     this.submittedAtUtc,
@@ -55,11 +51,7 @@ class DailyReport {
 
   /// A date without a time, held as UTC midnight of that calendar day.
   final DateTime reportDate;
-  final String plannedActivities;
   final String completedActivities;
-  final String pendingActivities;
-  final String problemsEncountered;
-  final String tomorrowPlan;
   final double totalHours;
   final SubmissionStatus status;
   final String reviewedByEmployeeId;
@@ -77,11 +69,7 @@ class DailyReport {
       reportCode: text(SpFields.reportCode),
       employeeId: text(SpFields.employeeId),
       reportDate: _utc(f[SpFields.reportDate]) ?? DateTime.utc(1970),
-      plannedActivities: text(SpFields.plannedActivities),
       completedActivities: text(SpFields.completedActivities),
-      pendingActivities: text(SpFields.pendingActivities),
-      problemsEncountered: text(SpFields.problemsEncountered),
-      tomorrowPlan: text(SpFields.tomorrowPlan),
       totalHours:
           f[SpFields.totalHours] is num ? (f[SpFields.totalHours] as num).toDouble() : 0,
       status: SubmissionStatus.tryParse(text(SpFields.submissionStatus)) ??
@@ -100,10 +88,6 @@ class DailyReportDraft {
     required this.reportDate,
     required this.totalHours,
     required this.completedActivities,
-    this.plannedActivities = '',
-    this.pendingActivities = '',
-    this.problemsEncountered = '',
-    this.tomorrowPlan = '',
   });
 
   /// UTC midnight of the chosen day. Null means not chosen yet.
@@ -112,10 +96,6 @@ class DailyReportDraft {
   /// Null means the box is empty or not a number.
   final double? totalHours;
   final String completedActivities;
-  final String plannedActivities;
-  final String pendingActivities;
-  final String problemsEncountered;
-  final String tomorrowPlan;
 
   DailyReportDraft normalized() => DailyReportDraft(
         reportDate: reportDate == null
@@ -123,24 +103,13 @@ class DailyReportDraft {
             : DateTime.utc(reportDate!.year, reportDate!.month, reportDate!.day),
         totalHours: totalHours,
         completedActivities: completedActivities.trim(),
-        plannedActivities: plannedActivities.trim(),
-        pendingActivities: pendingActivities.trim(),
-        problemsEncountered: problemsEncountered.trim(),
-        tomorrowPlan: tomorrowPlan.trim(),
       );
 
   /// The text and hours. The date, code and status are set by the service.
-  /// Empty optional text is sent as null to clear it.
   Map<String, Object?> toContentFields() => {
         SpFields.completedActivities: completedActivities,
         SpFields.totalHours: totalHours,
-        SpFields.plannedActivities: _orNull(plannedActivities),
-        SpFields.pendingActivities: _orNull(pendingActivities),
-        SpFields.problemsEncountered: _orNull(problemsEncountered),
-        SpFields.tomorrowPlan: _orNull(tomorrowPlan),
       };
-
-  static String? _orNull(String v) => v.isEmpty ? null : v;
 }
 
 /// `2026-11-03T00:00:00Z`, the way a Date only column is written.

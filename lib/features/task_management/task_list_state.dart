@@ -11,7 +11,7 @@ class TaskListState {
     this.nextLink,
     this.loadingMore = false,
     this.errorMessage,
-    this.statusFilter,
+    this.statusFilter = const {},
     this.mineOnly = false,
     this.search = '',
   });
@@ -24,8 +24,9 @@ class TaskListState {
   final bool loadingMore;
   final String? errorMessage;
 
-  /// Null means all statuses. Applied by SharePoint (indexed column).
-  final TaskStatus? statusFilter;
+  /// Empty means all statuses. Otherwise a task matches when its status is
+  /// any of these. Applied by SharePoint (indexed column).
+  final Set<TaskStatus> statusFilter;
 
   /// Only tasks assigned to me. Applied by SharePoint (indexed column).
   final bool mineOnly;
@@ -54,8 +55,7 @@ class TaskListState {
     bool? loadingMore,
     String? errorMessage,
     bool clearError = false,
-    TaskStatus? statusFilter,
-    bool clearStatusFilter = false,
+    Set<TaskStatus>? statusFilter,
     bool? mineOnly,
     String? search,
   }) =>
@@ -65,8 +65,7 @@ class TaskListState {
         nextLink: clearNextLink ? null : (nextLink ?? this.nextLink),
         loadingMore: loadingMore ?? this.loadingMore,
         errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-        statusFilter:
-            clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
+        statusFilter: statusFilter ?? this.statusFilter,
         mineOnly: mineOnly ?? this.mineOnly,
         search: search ?? this.search,
       );

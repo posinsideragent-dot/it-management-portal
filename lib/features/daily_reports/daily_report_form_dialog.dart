@@ -25,10 +25,6 @@ class DailyReportFormDialog extends ConsumerStatefulWidget {
 class _DailyReportFormDialogState extends ConsumerState<DailyReportFormDialog> {
   late final TextEditingController _hours;
   late final TextEditingController _completed;
-  late final TextEditingController _planned;
-  late final TextEditingController _pending;
-  late final TextEditingController _problems;
-  late final TextEditingController _tomorrow;
   late DateTime _date;
 
   Map<ReportFormField, String> _errors = const {};
@@ -47,17 +43,12 @@ class _DailyReportFormDialogState extends ConsumerState<DailyReportFormDialog> {
       text: r == null ? '' : _fmt(r.totalHours),
     );
     _completed = TextEditingController(text: r?.completedActivities ?? '');
-    _planned = TextEditingController(text: r?.plannedActivities ?? '');
-    _pending = TextEditingController(text: r?.pendingActivities ?? '');
-    _problems = TextEditingController(text: r?.problemsEncountered ?? '');
-    _tomorrow = TextEditingController(text: r?.tomorrowPlan ?? '');
   }
 
   @override
   void dispose() {
-    for (final c in [_hours, _completed, _planned, _pending, _problems, _tomorrow]) {
-      c.dispose();
-    }
+    _hours.dispose();
+    _completed.dispose();
     super.dispose();
   }
 
@@ -67,10 +58,6 @@ class _DailyReportFormDialogState extends ConsumerState<DailyReportFormDialog> {
         reportDate: _date,
         totalHours: double.tryParse(_hours.text.trim()),
         completedActivities: _completed.text,
-        plannedActivities: _planned.text,
-        pendingActivities: _pending.text,
-        problemsEncountered: _problems.text,
-        tomorrowPlan: _tomorrow.text,
       );
 
   Future<void> _save({required bool submit}) async {
@@ -137,9 +124,6 @@ class _DailyReportFormDialogState extends ConsumerState<DailyReportFormDialog> {
     );
   }
 
-  Widget _text(TextEditingController c, {int lines = 3}) =>
-      TextBox(controller: c, enabled: !_saving, minLines: lines, maxLines: 6);
-
   @override
   Widget build(BuildContext context) {
     final returned = widget.existing?.reviewRemarks ?? '';
@@ -149,7 +133,7 @@ class _DailyReportFormDialogState extends ConsumerState<DailyReportFormDialog> {
             ? 'New daily report'
             : 'Edit report ${dateOnlyText(widget.existing!.reportDate)}',
       ),
-      constraints: const BoxConstraints(maxWidth: 600),
+      constraints: const BoxConstraints(maxWidth: 800),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,13 +173,16 @@ class _DailyReportFormDialogState extends ConsumerState<DailyReportFormDialog> {
             ),
             _field(
               'Completed activities',
-              _text(_completed),
+              // A tall box that keeps growing as you type, so there is no
+              // need to scroll inside the box.
+              TextBox(
+                controller: _completed,
+                enabled: !_saving,
+                minLines: 14,
+                maxLines: null,
+              ),
               ReportFormField.completed,
             ),
-            _field('Planned activities (optional)', _text(_planned, lines: 2)),
-            _field('Pending activities (optional)', _text(_pending, lines: 2)),
-            _field('Problems encountered (optional)', _text(_problems, lines: 2)),
-            _field("Tomorrow's plan (optional)", _text(_tomorrow, lines: 2)),
           ],
         ),
       ),

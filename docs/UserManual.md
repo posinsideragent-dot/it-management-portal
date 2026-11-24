@@ -112,3 +112,11 @@ Tasks waiting for review (Pending Review) are not counted as due, because the wo
 - *Your actions* (everyone): tasks to accept or start, documentation sent back, issues assigned to you, your resolved issues to confirm, a returned daily report. On weekdays from 16:00 (Malaysia) it also reminds you if today's daily report is missing or still a draft.
 
 Notifications show only what is in the app. They do not send email or Teams messages yet; that comes with Power Automate.
+
+## Tasks: filter by status
+
+Under the search box is a row of status buttons. Click one or more to show tasks in any of those statuses, for example New and Accepted together. Click a lit button again to remove it. **All statuses** clears the filter.
+
+## Daily Reports: what to write
+
+A report has the date, the total hours and one box, **Completed activities**. The box grows as you type, so you do not need to scroll inside it.

@@ -53,12 +53,12 @@ class TaskService {
   static const _maxCreateAttempts = 3;
 
   Future<TaskPage> listPage({
-    String? status,
+    List<String> statuses = const [],
     String? assignedEmployeeId,
     String? nextLink,
   }) =>
       _tasks.listPage(
-        status: status,
+        statuses: statuses,
         assignedEmployeeId: assignedEmployeeId,
         nextLink: nextLink,
       );

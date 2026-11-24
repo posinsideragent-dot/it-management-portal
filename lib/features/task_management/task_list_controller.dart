@@ -33,7 +33,10 @@ class TaskListController extends Notifier<TaskListState> {
     );
     try {
       final page = await ref.read(taskServiceProvider).listPage(
-            status: state.statusFilter?.label,
+            statuses: [
+              for (final s in TaskStatus.values)
+                if (state.statusFilter.contains(s)) s.label,
+            ],
             assignedEmployeeId: _mineFilter(),
           );
       if (generation != _generation) return;
@@ -72,10 +75,17 @@ class TaskListController extends Notifier<TaskListState> {
     }
   }
 
-  Future<void> setStatusFilter(TaskStatus? status) async {
-    state = status == null
-        ? state.copyWith(clearStatusFilter: true)
-        : state.copyWith(statusFilter: status);
+  /// Adds the status to the filter, or removes it when it is already there.
+  Future<void> toggleStatus(TaskStatus status) async {
+    final next = {...state.statusFilter};
+    if (!next.remove(status)) next.add(status);
+    state = state.copyWith(statusFilter: next);
+    await load();
+  }
+
+  /// Shows all statuses again.
+  Future<void> clearStatusFilter() async {
+    state = state.copyWith(statusFilter: const {});
     await load();
   }
 

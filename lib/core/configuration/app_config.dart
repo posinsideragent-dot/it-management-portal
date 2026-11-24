@@ -172,11 +172,7 @@ class SpFields {
   // IT_DailyReports
   static const reportCode = 'ReportCode';
   static const reportDate = 'ReportDate';
-  static const plannedActivities = 'PlannedActivities';
   static const completedActivities = 'CompletedActivities';
-  static const pendingActivities = 'PendingActivities';
-  static const problemsEncountered = 'ProblemsEncountered';
-  static const tomorrowPlan = 'TomorrowPlan';
   static const totalHours = 'TotalHours';
   static const submissionStatus = 'SubmissionStatus';
   static const reviewRemarks = 'ReviewRemarks';

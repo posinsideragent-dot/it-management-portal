@@ -105,10 +105,6 @@ class DailyReportService {
       reportDate: current.reportDate,
       totalHours: input.totalHours,
       completedActivities: input.completedActivities,
-      plannedActivities: input.plannedActivities,
-      pendingActivities: input.pendingActivities,
-      problemsEncountered: input.problemsEncountered,
-      tomorrowPlan: input.tomorrowPlan,
     ).normalized();
     _validate(draft);
     return _save(current, {

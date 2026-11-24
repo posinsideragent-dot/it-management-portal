@@ -29,13 +29,11 @@ DailyReportDraft draft({
   DateTime? date,
   double? hours = 8,
   String completed = 'Fixed bugs',
-  String tomorrow = '',
 }) =>
     DailyReportDraft(
       reportDate: date ?? DateTime.utc(2026, 11, 3),
       totalHours: hours,
       completedActivities: completed,
-      tomorrowPlan: tomorrow,
     );
 
 class FakeReports implements DailyReportDirectory {
@@ -158,15 +156,23 @@ void main() {
 
   group('create', () {
     test('saves a draft with the per-day code', () async {
-      await service.create(worker, draft(tomorrow: ' Test it '));
+      await service.create(worker, draft(completed: ' Fixed bugs  '));
       final f = reports.createCalls.single;
       expect(f['ReportCode'], 'DR-EMP-0002-20261103');
       expect(f['EmployeeID'], 'EMP-0002');
       expect(f['ReportDate'], '2026-11-03T00:00:00Z');
       expect(f['SubmissionStatus'], 'Draft');
       expect(f['TotalHours'], 8);
-      expect(f['TomorrowPlan'], 'Test it');
-      expect(f['PlannedActivities'], isNull);
+      expect(f['CompletedActivities'], 'Fixed bugs');
+      // The four removed text boxes are no longer sent.
+      for (final name in [
+        'PlannedActivities',
+        'PendingActivities',
+        'ProblemsEncountered',
+        'TomorrowPlan',
+      ]) {
+        expect(f.containsKey(name), isFalse, reason: name);
+      }
       expect(f.containsKey('SubmittedAtUTC'), isFalse);
     });
 

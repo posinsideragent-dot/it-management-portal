@@ -64,7 +64,7 @@ class DashboardService {
     }) =>
         drain<TaskItem>((next) async {
           final p = await _tasks.listPage(
-            status: status,
+            statuses: status == null ? const [] : [status],
             assignedEmployeeId: assignee,
             nextLink: next,
           );
